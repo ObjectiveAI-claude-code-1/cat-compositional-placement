@@ -1,0 +1,166 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "An image containing a cat whose compositional placement within the frame will be evaluated for positional authority.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "A photograph containing a cat. The function evaluates where the cat is positioned relative to the frame's compositional geometry — its centrality, focal alignment with rule-of-thirds grid lines, and distance from the margins — to determine whether the cat's placement communicates visual importance and intentionality."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Look at this photograph of a cat. Where is the cat positioned relative to the center of the frame? Is it sitting at or near the geometric center of the image, or is it off to one side?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat is positioned right at or very near the center of the frame. It occupies the geometric heart of the image, making it the immediate and unavoidable focal point of the photograph."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is somewhat off-center but still within the general middle area of the frame. It is not perfectly centered, but it does not feel pushed away to the periphery either."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is far from the center of the frame, positioned well off to one side, in a corner, or near an edge. It does not occupy a central position in the image."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are a photography composition expert. When analyzing an image, you assess whether subjects align with the rule-of-thirds grid — the four power point intersections and the grid lines that connect them. These compositional structures create natural focal zones that draw the viewer's eye."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Does the cat in this photograph align with any of the rule-of-thirds grid lines or power point intersections?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Yes, the cat is placed right at or very near one of the four power point intersections where the rule-of-thirds grid lines cross. This is a strong, intentional compositional choice that draws the viewer's eye directly to the cat."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat falls roughly along one of the rule-of-thirds grid lines, though not precisely at a power point intersection. There is some compositional alignment to its placement, giving it a degree of intentional structure."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "No, the cat's position does not correspond to any of the rule-of-thirds grid lines or power point intersections. Its placement does not follow any standard compositional focal structure."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "I want to evaluate the compositional placement of a cat in a photograph. Specifically, I need to know whether the cat has breathing room within the frame or whether it is crowded against the edges or corners."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I can help with that. Share the photograph and I will assess how much space the cat has between itself and the margins of the frame."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Here is the photograph. How close is the cat to the edges or corners of the frame?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat has plenty of breathing room within the frame. It sits comfortably with generous space between it and all edges, giving it a strong sense of deliberate placement and visual importance within the image."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is moderately close to one edge of the frame but is not severely crowded. There is some space around it, though it sits closer to the margins than the interior of the image."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is pressed against the edge of the frame or crammed into a corner. It feels marginalized within the image, as though it was caught at the last moment rather than deliberately framed as the subject."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    }
+  ],
+  "description": "Evaluates the positional authority of a cat within a photograph. Scores how deliberately the cat is placed relative to the frame's geometry by analyzing centrality, focal alignment with rule-of-thirds grid lines, and distance from the edges. Returns a score from 0 (peripheral, incidental) to 1 (centered, composed, unmistakably the subject)."
+}
